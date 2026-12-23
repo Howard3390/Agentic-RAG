@@ -1,0 +1,32 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Build and test output
+target/
+*.log
+
+# Project-local Python virtual environments (e.g. .venv-mcp)
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+
+# Retrieval caches, indexes, external checkouts
+cache/
+indexes/
+external/
+data/
+outputs/
+*.parquet
+*.npy
+*.npz
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

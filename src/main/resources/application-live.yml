@@ -1,0 +1,4 @@
+rag:
+  timeout:
+    # Covers dense 180s + linear 200s + light 240s + judge/answer model calls with retries.
+    request-ms: ${RAG_REQUEST_TIMEOUT_MS:1500000}

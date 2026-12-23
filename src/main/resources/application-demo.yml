@@ -1,0 +1,3 @@
+rag:
+  timeout:
+    request-ms: ${RAG_REQUEST_TIMEOUT_MS:30000}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%d{HH:mm:ss.SSS} %-5level %logger{36} - %msg%n</pattern>
+    </encoder>
+  </appender>
+  <!-- MCP child stderr must stay bounded and must not be echoed raw into logs/responses. -->
+  <logger name="io.modelcontextprotocol" level="ERROR"/>
+  <logger name="io.agentscope" level="WARN"/>
+  <logger name="reactor.core.publisher.Operators" level="OFF"/>
+  <root level="INFO">
+    <appender-ref ref="CONSOLE"/>
+  </root>
+</configuration>

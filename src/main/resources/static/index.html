@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic RAG 三阶段问答台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='white' font-family='Arial'%3ER%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div>
+        <h1>Agentic RAG 三阶段问答台</h1>
+        <p class="subtitle">Dense Retrieval → LinearRAG → LightRAG local：按顺序检索证据，证据足够时提前回答，并为每个结论标注可回溯的引用。</p>
+      </div>
+      <div id="mode-badge" class="badge hidden"></div>
+    </header>
+
+    <div id="demo-banner" class="banner hidden" role="status">
+      <strong>模拟数据（demo）</strong>：当前使用本地固定检索夹具与固定模型响应，仍会经过同一套 Java 工作流与引用校验，但<strong>不代表真实检索效果</strong>。
+    </div>
+
+    <section class="card">
+      <form id="ask-form">
+        <label class="field-label" for="query">问题</label>
+        <textarea id="query" name="query" rows="3" placeholder="请输入需要检索的问题…" required></textarea>
+        <div class="form-row">
+          <div class="field">
+            <label class="field-label" for="dataset">数据集</label>
+            <select id="dataset" name="dataset">
+              <option value="hotpotqa">HotpotQA（hotpotqa）</option>
+              <option value="2wikimultihopqa">2WikiMultiHopQA（2wikimultihopqa）</option>
+              <option value="musique">MuSiQue（musique）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="maxStage">运行范围（阶段上限）</label>
+            <select id="maxStage" name="maxStage">
+              <option value="light">完整流程 · 至 LightRAG local</option>
+              <option value="linear">运行至 LinearRAG</option>
+              <option value="dense">仅 Dense Retrieval</option>
+            </select>
+          </div>
+          <div class="field checkbox-field">
+            <label class="checkbox-label" for="retrieveOnly">
+              <input type="checkbox" id="retrieveOnly" name="retrieveOnly">
+              仅检索（retrieveOnly）
+            </label>
+          </div>
+          <div class="field submit-field">
+            <button type="submit" id="submit-btn">开始检索并回答</button>
+          </div>
+        </div>
+      </form>
+      <div class="samples">
+        <span class="samples-label">演示问题：</span>
+        <button type="button" class="sample-btn" data-query="演示跨文档问题">演示跨文档问题（第三阶段充分）</button>
+        <button type="button" class="sample-btn" data-query="演示第一阶段问题">演示第一阶段问题（Dense 充分）</button>
+        <button type="button" class="sample-btn" data-query="演示第二阶段问题">演示第二阶段问题（Linear 充分）</button>
+        <button type="button" class="sample-btn" data-query="演示证据不足问题">演示证据不足问题（全部不足）</button>
+      </div>
+    </section>
+
+    <section id="status-panel" class="card status hidden" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="status-text">正在检索…</span>
+      <span id="status-elapsed" class="muted"></span>
+    </section>
+
+    <section id="error-panel" class="card error-panel hidden" role="alert">
+      <h2 id="error-title">请求失败</h2>
+      <p id="error-message"></p>
+      <dl id="error-meta" class="meta-grid"></dl>
+    </section>
+
+    <section id="result-panel" class="hidden">
+      <section class="card">
+        <div class="card-head">
+          <h2>回答</h2>
+          <span id="status-badge" class="status-badge"></span>
+        </div>
+        <dl id="result-meta" class="meta-grid"></dl>
+        <div id="answer-box" class="answer-box"></div>
+        <div id="missing-box" class="missing-box hidden">
+          <h3>缺失信息</h3>
+          <ul id="missing-list"></ul>
+        </div>
+        <div id="source-ids-box" class="source-ids-box hidden">
+          <h3>引用来源（answerSourceIds）</h3>
+          <ul id="source-ids-list"></ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>引用与证据摘录</h2>
+        <p class="hint">点击回答中的 [编号] 可定位到对应证据卡片。</p>
+        <div id="sources-list" class="sources-list"></div>
+      </section>
+
+      <section class="card">
+        <h2>执行轨迹</h2>
+        <div class="table-wrap">
+          <table class="trace-table">
+            <thead>
+              <tr>
+                <th>阶段</th>
+                <th>节点</th>
+                <th>耗时</th>
+                <th>证据 / 保留</th>
+                <th>Judge 摘要 / 错误</th>
+              </tr>
+            </thead>
+            <tbody id="trace-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
